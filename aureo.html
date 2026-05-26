@@ -278,6 +278,23 @@ button{font-family:var(--txt);cursor:pointer;border:none;background:none;color:i
 .toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);background:var(--bru);border:1px solid var(--b2c);color:var(--luz);padding:9px 18px;border-radius:28px;font-size:.8rem;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;max-width:88%;text-align:center}
 .toast.ver{opacity:1}
 .oculto{display:none!important}
+
+/* BLOCK DE FEEDBACK */
+.fb-btn{position:fixed;bottom:84px;left:20px;z-index:25;width:38px;height:38px;border-radius:11px;background:var(--n2);border:1px solid var(--b2c);display:flex;align-items:center;justify-content:center;font-size:1rem;cursor:pointer;color:var(--ld);transition:all .2s;}
+.fb-btn:active{transform:scale(.91)}
+.fb-ov{position:fixed;inset:0;z-index:40;background:rgba(8,11,17,.72);backdrop-filter:blur(4px);opacity:0;pointer-events:none;transition:opacity .3s}
+.fb-ov.ver{opacity:1;pointer-events:all}
+.fb-sheet{position:fixed;bottom:0;left:0;right:0;z-index:41;max-width:560px;margin:0 auto;background:var(--n2);border-top:1px solid var(--b2c);border-radius:22px 22px 0 0;padding:16px 18px calc(env(safe-area-inset-bottom)+22px);transform:translateY(100%);transition:transform .35s cubic-bezier(.32,0,.18,1)}
+.fb-sheet.ver{transform:translateY(0)}
+.fb-handle{width:34px;height:4px;border-radius:2px;background:var(--bru);margin:0 auto 14px}
+.fb-tit{font-family:var(--ser);font-size:.95rem;font-weight:300;color:var(--luz);margin-bottom:3px}
+.fb-hint{font-size:.72rem;color:var(--ld);font-style:italic;margin-bottom:12px}
+.fb-lista{max-height:200px;overflow-y:auto;margin-bottom:12px}
+.fb-nota{background:var(--n3);border:1px solid var(--bc);border-radius:11px;padding:10px 12px;margin-bottom:7px;position:relative}
+.fb-fecha{font-size:.62rem;color:var(--oro-t);font-family:var(--ser);margin-bottom:4px;letter-spacing:.04em}
+.fb-txt{font-size:.86rem;line-height:1.5;white-space:pre-wrap;word-break:break-word;padding-right:18px}
+.fb-x{position:absolute;top:8px;right:10px;color:var(--ld);opacity:.45;font-size:1rem;cursor:pointer;background:none;border:none;font-family:inherit}
+.fb-vacio{color:var(--ld);font-style:italic;font-size:.8rem;text-align:center;padding:12px 0}
 </style>
 </head>
 <body>
@@ -285,6 +302,21 @@ button{font-family:var(--txt);cursor:pointer;border:none;background:none;color:i
 <nav class="nav" id="nav"></nav>
 <button class="fab" id="fab" onclick="abrirIdea()" title="Nueva idea">✦</button>
 <div class="toast" id="toast"></div>
+
+<!-- Block de feedback -->
+<button class="fb-btn" onclick="fbAbrir()" title="Anotar observación">✎</button>
+<div class="fb-ov" id="fb-ov" onclick="fbCerrar()"></div>
+<div class="fb-sheet" id="fb-sheet">
+  <div class="fb-handle"></div>
+  <div class="fb-tit">Block de observaciones</div>
+  <div class="fb-hint">¿Qué notas ahora mismo? Anótalo antes de que se vaya.</div>
+  <div class="fb-lista" id="fb-lista"></div>
+  <textarea id="fb-txt" rows="2" placeholder="Lo que funciona, lo que falta, lo que se siente raro…" style="width:100%;background:var(--n3);border:1px solid var(--bc);border-radius:11px;padding:10px 12px;color:var(--luz);font-family:var(--tex);font-size:.9rem;font-weight:300;outline:none;resize:none;margin-bottom:8px"></textarea>
+  <div style="display:flex;gap:8px">
+    <button class="btn" style="flex:0 0 auto" onclick="fbCerrar()">Cerrar</button>
+    <button class="btn btn-o" style="flex:1" onclick="fbGuardar()">Guardar</button>
+  </div>
+</div>
 
 <script>
 /* ============================================================
@@ -890,6 +922,14 @@ function toggleModo(){ const m=document.documentElement.getAttribute('data-modo'
 function resetModo(){ modoManual=null; DB_set('modoManual',null); aplicarModo(); cerrarAj(); mostrarAjustes(); }
 function exportar(){ const b=new Blob([JSON.stringify(E,null,2)],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='aureo-backup-'+hoyISO()+'.json'; a.click(); URL.revokeObjectURL(u); toast('Datos exportados'); }
 function importar(){ const i=document.createElement('input'); i.type='file'; i.accept='.json'; i.onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); Object.keys(d).forEach(k=>{E[k]=d[k];G(k);}); toast('Datos importados'); cerrarAj(); render(); }catch(err){ toast('Error al importar'); } }; r.readAsText(f); }; i.click(); }
+
+/* BLOCK DE FEEDBACK */
+let fbNotas = DB_get('fb_notas', []);
+function fbAbrir(){ fbRender(); document.getElementById('fb-ov').classList.add('ver'); document.getElementById('fb-sheet').classList.add('ver'); setTimeout(()=>document.getElementById('fb-txt').focus(),350); }
+function fbCerrar(){ document.getElementById('fb-ov').classList.remove('ver'); document.getElementById('fb-sheet').classList.remove('ver'); document.getElementById('fb-txt').value=''; }
+function fbGuardar(){ const t=document.getElementById('fb-txt').value.trim(); if(!t)return; const d=new Date(); const fecha=d.toLocaleDateString('es-ES',{weekday:'short',day:'numeric',month:'short'})+' · '+d.toLocaleTimeString('es-ES',{hour:'2-digit',minute:'2-digit'}); fbNotas.unshift({id:uid(),txt:t,fecha}); DB_set('fb_notas',fbNotas); document.getElementById('fb-txt').value=''; fbRender(); toast('Observación guardada.'); }
+function fbDel(id){ fbNotas=fbNotas.filter(x=>x.id!==id); DB_set('fb_notas',fbNotas); fbRender(); }
+function fbRender(){ const el=document.getElementById('fb-lista'); if(!el)return; if(!fbNotas.length){ el.innerHTML='<div class="fb-vacio">Sin notas todavía. La primera observación es la más valiosa.</div>'; return; } el.innerHTML=fbNotas.map(n=>`<div class="fb-nota"><div class="fb-fecha">${n.fecha}</div><button class="fb-x" onclick="fbDel('${n.id}')">×</button><div class="fb-txt">${esc(n.txt)}</div></div>`).join(''); }
 
 /* Util */
 function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
