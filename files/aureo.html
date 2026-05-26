@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#080b11">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Áureo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,200;0,9..144,300;1,9..144,200;1,9..144,300&family=Spectral:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --n:   #080b11; --n2:  #0d1219; --n3:  #121820;
+  --bru: #1a2231; --b2:  #232f42;
+  --luz: #e9e5d9; --lt:  #b6b0a0; --ld:  #6e6a5e;
+  --oro: #c9a86a; --ot:  #9a7e4a; --os:  rgba(201,168,106,0.1);
+  --cos: #7a6aaa; --sal: #5db389; --cir: #9b7d9b; --oca: #c47a5a;
+  --bor: rgba(233,229,217,0.07); --b2c: rgba(233,229,217,0.13);
+  --ser: 'Fraunces',Georgia,serif; --txt: 'Spectral',Georgia,serif;
+}
+[data-modo="light"] {
+  --n:#f5f0e6; --n2:#fff8ee; --n3:#ede8da; --bru:#e0d8c8; --b2:#d4cab8;
+  --luz:#2a2018; --lt:#5a4a32; --ld:#9a8878;
+  --oro:#8a6a3a; --ot:#6b5228; --os:rgba(139,106,58,0.08);
+  --cos:#5a4a9a; --sal:#3a8a60; --cir:#7a5a7a; --oca:#a45a3a;
+  --bor:rgba(0,0,0,0.07); --b2c:rgba(0,0,0,0.12);
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{background:var(--n);color:var(--luz);font-family:var(--txt);font-weight:300;line-height:1.65;overflow-x:hidden;-webkit-font-smoothing:antialiased;transition:background .4s,color .4s}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(ellipse 70% 40% at 50% -5%,rgba(201,168,106,0.06),transparent 65%),
+    radial-gradient(ellipse 50% 50% at 85% 100%,rgba(122,106,170,0.05),transparent 60%),
+    radial-gradient(ellipse 40% 40% at 10% 80%,rgba(155,125,155,0.04),transparent 55%);
+  transition:opacity .4s}
+[data-modo="light"] body::before{opacity:.3}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(1px 1px at 15% 18%,rgba(201,168,106,0.5),transparent),
+    radial-gradient(1px 1px at 72% 8%,rgba(233,229,217,0.35),transparent),
+    radial-gradient(1.5px 1.5px at 40% 33%,rgba(201,168,106,0.3),transparent),
+    radial-gradient(1px 1px at 88% 52%,rgba(233,229,217,0.25),transparent),
+    radial-gradient(1.5px 1.5px at 92% 22%,rgba(201,168,106,0.4),transparent),
+    radial-gradient(1px 1px at 28% 85%,rgba(233,229,217,0.2),transparent)}
+[data-modo="light"] body::after{opacity:.1}
+
+.app{position:relative;z-index:1;max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:100px}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:20;max-width:560px;margin:0 auto;
+  background:rgba(8,11,17,0.93);backdrop-filter:blur(24px);border-top:1px solid var(--bor);
+  display:flex;justify-content:space-around;align-items:center;
+  padding:10px 8px calc(env(safe-area-inset-bottom)+10px);transition:background .4s}
+[data-modo="light"] .nav{background:rgba(245,240,230,0.93)}
+.nav-btn{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--ld);
+  font-size:.58rem;letter-spacing:.08em;flex:1;transition:color .3s;
+  font-family:var(--ser);cursor:pointer;background:none;border:none;position:relative}
+.nav-btn .ic{font-size:1.25rem;line-height:1}
+.nav-btn.activa{color:var(--oro)}
+.nav-alerta{position:absolute;top:0;right:calc(50% - 18px);width:6px;height:6px;
+  border-radius:50%;background:var(--oca);opacity:.7;transition:opacity .5s}
+
+/* VISTAS */
+.vista{display:none;padding:0 18px;animation:emerge .4s ease}
+.vista.activa{display:block}
+@keyframes emerge{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* CABECERA */
+.ucab{padding:calc(env(safe-area-inset-top)+28px) 0 14px;display:flex;justify-content:space-between;align-items:flex-start}
+.ucab-centro{flex:1;text-align:center}
+.ucab-btn{width:36px;height:36px;display:flex;align-items:center;justify-content:center;color:var(--ld);font-size:1rem;cursor:pointer;background:none;border:none;flex-shrink:0}
+.fecha-d{font-family:var(--ser);font-size:.72rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ot);cursor:pointer;transition:color .3s;user-select:none}
+.saludo-t{font-family:var(--ser);font-size:1.75rem;font-weight:200;color:var(--luz);margin-top:5px;line-height:1.15;transition:color .4s}
+
+/* BOTÓN FLOTANTE IDEAS */
+.fab{position:fixed;bottom:84px;right:20px;z-index:25;width:46px;height:46px;
+  border-radius:50%;background:var(--n2);border:1px solid var(--b2c);
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:var(--oro);cursor:pointer;
+  box-shadow:0 4px 20px rgba(0,0,0,0.3);transition:all .2s}
+.fab:active{transform:scale(.93)}
+
+/* MODAL IDEA */
+.idea-modal{position:fixed;inset:0;z-index:50;background:rgba(8,11,17,0.88);
+  backdrop-filter:blur(16px);display:flex;align-items:flex-end;justify-content:center;
+  animation:emerge .25s ease}
+.idea-sheet{background:var(--n2);border:1px solid var(--b2c);border-radius:24px 24px 0 0;
+  padding:24px 20px calc(env(safe-area-inset-bottom)+24px);width:100%;max-width:560px}
+.idea-tit{font-family:var(--ser);font-size:1rem;font-weight:200;color:var(--oro);
+  margin-bottom:14px;text-align:center;letter-spacing:.06em}
+
+/* CARTA COLAPSADA */
+.carta-col{background:var(--n2);border:1px solid var(--b2c);border-radius:20px;
+  padding:15px 17px;margin:14px 0;cursor:pointer;transition:all .3s;
+  display:flex;align-items:center;gap:13px;position:relative;overflow:hidden}
+.carta-col::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 30% 50%,rgba(201,168,106,0.05),transparent 70%)}
+.carta-col:active{transform:scale(.99)}
+.cc-ic{font-size:2rem;flex-shrink:0;opacity:.88}
+.cc-body{flex:1;position:relative;z-index:1}
+.cc-arc{font-family:var(--ser);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ot);margin-bottom:3px}
+.cc-nom{font-family:var(--ser);font-size:1.1rem;font-weight:300;color:var(--luz);line-height:1.2;transition:color .4s}
+.cc-pal{font-family:var(--ser);font-style:italic;font-size:.82rem;color:var(--oro);margin-top:3px}
+.cc-hint{font-size:.62rem;color:var(--ld);margin-top:5px;font-style:italic}
+.cc-chev{color:var(--ld);font-size:.9rem;transition:transform .3s;flex-shrink:0}
+
+/* CARTA EXPANDIDA */
+.carta-exp{background:var(--n2);border:1px solid var(--b2c);border-radius:20px;
+  padding:22px 18px;margin:14px 0;position:relative;overflow:hidden;animation:emerge .35s ease}
+.carta-exp::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% -10%,rgba(201,168,106,0.07),transparent 60%)}
+.ce-in{position:relative;z-index:1}
+.ce-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.ce-arc{font-family:var(--ser);font-size:.6rem;letter-spacing:.2em;text-transform:uppercase;color:var(--ot)}
+.ce-x{color:var(--ld);font-size:1.1rem;cursor:pointer;background:none;border:none;padding:0 4px}
+.ce-ori{display:inline-block;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;padding:3px 10px;border-radius:8px;margin-bottom:12px}
+.ori-d{background:rgba(93,179,137,0.1);color:var(--sal)}
+.ori-i{background:rgba(155,125,155,0.1);color:var(--cir)}
+.ce-ic{font-size:3.5rem;text-align:center;display:block;margin-bottom:12px;opacity:.88}
+.ce-nom{font-family:var(--ser);font-size:1.4rem;font-weight:200;text-align:center;color:var(--luz);margin-bottom:4px;transition:color .4s}
+.ce-pal{font-family:var(--ser);font-style:italic;font-size:1rem;color:var(--oro);text-align:center;display:block;margin-bottom:14px}
+.ce-msg{font-size:.88rem;color:var(--lt);line-height:1.65;text-align:center;margin-bottom:18px}
+
+/* CICLO LUNAR */
+.luna-ciclo{display:flex;align-items:center;justify-content:center;gap:5px;padding:12px 0;border-top:1px solid var(--bor)}
+.lf{font-size:11px;transition:opacity .3s;cursor:default;user-select:none}
+.lf.actual{opacity:1;font-size:14px}
+.lf.pasado{opacity:.2}
+.lf.futuro{opacity:.14}
+.luna-nom{font-family:var(--ser);font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--ot);text-align:center;margin-top:5px}
+.num-dia{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--bor);margin-top:2px}
+.nd-n{font-family:var(--ser);font-size:1.4rem;font-weight:200;color:var(--oro)}
+.nd-m{font-size:.82rem;color:var(--lt);font-style:italic;flex:1}
+
+/* MÁXIMA */
+.maxima-b{border-left:2px solid var(--ot);padding:13px 16px;margin:6px 0 16px;cursor:pointer;border-radius:0 12px 12px 0}
+.max-txt{font-style:italic;color:var(--lt);font-size:.86rem;line-height:1.6;transition:opacity .32s}
+.max-hint{font-size:.6rem;color:var(--ld);margin-top:5px;letter-spacing:.06em}
+
+/* SECCIÓN LABEL */
+.slbl{font-family:var(--ser);font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--ot);margin:20px 0 10px;display:flex;align-items:center;gap:10px}
+.slbl::after{content:'';flex:1;height:1px;background:var(--bor)}
+
+/* TARJETA */
+.tarjeta{background:var(--n2);border:1px solid var(--bor);border-radius:18px;padding:16px;margin-bottom:12px;transition:background .4s,border-color .4s}
+.t-tit{font-family:var(--ser);font-size:.9rem;font-weight:300;color:var(--luz);margin-bottom:3px;display:flex;align-items:center;gap:8px;transition:color .4s}
+.t-tit .ic{color:var(--oro);font-size:.85rem}
+.t-sub{color:var(--ld);font-size:.72rem;font-style:italic;margin-bottom:12px}
+
+/* INPUTS */
+input,textarea,select{width:100%;background:var(--n3);border:1px solid var(--bor);border-radius:11px;padding:10px 13px;color:var(--luz);font-family:var(--txt);font-size:.9rem;font-weight:300;outline:none;transition:border-color .3s,background .4s;resize:none}
+input::placeholder,textarea::placeholder{color:var(--ld);font-style:italic}
+input:focus,textarea:focus{border-color:var(--ot)}
+.fila{display:flex;gap:8px;align-items:center}
+.fila input{flex:1}
+button{font-family:var(--txt);cursor:pointer;border:none;background:none;color:inherit}
+.btn{background:var(--bru);color:var(--luz);border:1px solid var(--b2c);border-radius:11px;padding:9px 15px;font-size:.86rem;font-weight:300;transition:all .2s;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn-oro{background:linear-gradient(135deg,var(--ot),var(--oro));color:#0d0a04;border:none;font-weight:400}
+.btn-ic{width:40px;height:40px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.1rem;flex-shrink:0;background:var(--bru);border:1px solid var(--b2c)}
+
+/* LISTAS */
+.item{display:flex;align-items:flex-start;gap:11px;padding:10px 0;border-bottom:1px solid var(--bor)}
+.item:last-child{border-bottom:none}
+.check{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--ot);flex-shrink:0;margin-top:2px;display:flex;align-items:center;justify-content:center;font-size:.72rem;color:#0d0a04;transition:all .2s;cursor:pointer}
+.check.on{background:var(--oro);border-color:var(--oro)}
+.item-txt{flex:1;font-size:.9rem;line-height:1.45;word-break:break-word;transition:color .3s}
+.item.done .item-txt{color:var(--ld);text-decoration:line-through;text-decoration-color:var(--ot)}
+.item-x{color:var(--ld);font-size:1rem;padding:0 3px;opacity:.4;line-height:1}
+.vacio{color:var(--ld);font-style:italic;font-size:.82rem;text-align:center;padding:14px 0}
+
+/* INTENCIONES — tag prioridad */
+.int-tag{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;font-family:var(--ser);margin-left:6px}
+.tag-hoy{background:rgba(201,168,106,0.12);color:var(--oro)}
+.tag-quiza{background:rgba(110,106,94,0.15);color:var(--ld)}
+
+/* HÁBITOS — columnas mini */
+.hab-grid{display:flex;gap:6px;padding:4px 0;position:relative}
+.hab-col{display:flex;flex-direction:column;align-items:center;gap:3px;flex:1;min-width:0;position:relative}
+.hab-ic{font-size:1.05rem;cursor:pointer;opacity:.45;transition:all .2s;user-select:none;line-height:1}
+.hab-col.hecho .hab-ic{opacity:1}
+.hab-bars{display:flex;flex-direction:column;gap:2px;align-items:center;width:100%}
+.hab-bar{width:100%;height:6px;border-radius:3px;background:var(--n3);border:1px solid var(--bor);cursor:pointer;transition:all .15s}
+.hab-bar.on{background:var(--sal);border-color:var(--sal)}
+.hab-bar.hoy{border-color:var(--ot)}
+.hab-nom-mini{font-family:var(--ser);font-size:.5rem;color:var(--ld);text-align:center;cursor:pointer;line-height:1.2;word-break:break-word;width:100%}
+.hab-del{font-size:.58rem;color:var(--ld);opacity:.2;background:none;border:none;cursor:pointer;padding:0;line-height:1}
+.hab-mes-wrap{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);z-index:10;background:var(--n2);border:1px solid var(--b2c);border-radius:12px;padding:10px;width:210px;animation:emerge .25s ease;box-shadow:0 8px 24px rgba(0,0,0,0.3)}
+.mes-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.mes-dia{aspect-ratio:1;border-radius:4px;background:var(--n3);border:1px solid var(--bor);display:flex;align-items:center;justify-content:center;font-size:.46rem;color:var(--ld);cursor:pointer;transition:all .15s;font-family:var(--ser)}
+.mes-dia.on{background:var(--sal);color:var(--n);border-color:var(--sal)}
+.mes-dia.hoy{border-color:var(--ot)}
+.mes-dia.fuera{opacity:.15;pointer-events:none}
+.mes-lbls{display:flex;gap:2px;margin-bottom:3px}
+.mes-lbls span{flex:1;text-align:center;font-size:.44rem;color:var(--ld);font-family:var(--ser)}
+
+/* EVENTOS */
+.ev-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--bor)}
+.ev-item:last-child{border-bottom:none}
+.ev-fecha{font-family:var(--ser);font-size:.68rem;color:var(--oro);min-width:38px;padding-top:2px}
+.ev-cat{font-size:.6rem;letter-spacing:.08em;text-transform:uppercase;padding:2px 7px;border-radius:6px;font-family:var(--ser);white-space:nowrap}
+.cat-personal{background:rgba(122,106,170,0.12);color:var(--cos)}
+.cat-salud{background:rgba(93,179,137,0.1);color:var(--sal)}
+.cat-viaje{background:rgba(201,168,106,0.1);color:var(--oro)}
+.cat-otro{background:rgba(110,106,94,0.1);color:var(--ld)}
+
+/* NOTAS */
+.nota{background:var(--n3);border:1px solid var(--bor);border-radius:13px;padding:12px;margin-bottom:8px;position:relative;transition:background .4s}
+.nota-fecha{font-size:.62rem;color:var(--ld);font-family:var(--ser);letter-spacing:.05em;margin-bottom:5px}
+.nota-txt{font-size:.88rem;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.nota-x{position:absolute;top:9px;right:11px;color:var(--ld);opacity:.4;font-size:1rem}
+
+/* IDEAS LISTA */
+.idea-item{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--bor)}
+.idea-item:last-child{border-bottom:none}
+.idea-ic{color:var(--oro);font-size:.9rem;flex-shrink:0;margin-top:2px}
+
+/* MUNDOS */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mini{background:var(--n2);border:1px solid var(--bor);border-radius:16px;padding:15px 12px;text-align:center;cursor:pointer;transition:all .25s;position:relative}
+.mini:active{transform:scale(.97)}
+.mini .ic{font-size:1.35rem;display:block;margin-bottom:6px;transition:color .4s}
+.mini .ic.normal{color:var(--oro)}
+.mini .ic.alerta{color:var(--oca);opacity:.7}
+.mini-nom{font-family:var(--ser);font-size:.88rem;color:var(--luz);transition:color .4s}
+.mini-cont{font-size:.66rem;color:var(--ld);margin-top:2px}
+
+/* FINANZAS */
+.bal-wrap{text-align:center;padding:6px 0 12px}
+.bal-num{font-family:var(--ser);font-size:1.9rem;font-weight:200;color:var(--luz);transition:color .4s}
+.bal-oc{font-family:var(--ser);font-size:1.9rem;color:var(--ld);letter-spacing:.3em}
+.bal-lbl{font-size:.68rem;color:var(--ld);letter-spacing:.1em;text-transform:uppercase}
+.mov{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--bor);font-size:.86rem}
+.mov:last-child{border-bottom:none}
+.mov-val.ent{color:var(--sal)}
+.mov-val.sal{color:var(--oca)}
+
+/* INTERIOR */
+.tit-mundo{font-family:var(--ser);font-size:1.3rem;font-weight:200;margin:14px 4px 4px;display:flex;align-items:center;gap:10px;color:var(--luz);transition:color .4s}
+.tit-mundo .ic{font-size:1rem;color:var(--oro)}
+.frase-m{font-style:italic;color:var(--lt);font-size:.83rem;line-height:1.55;border-left:2px solid var(--ot);padding-left:13px;margin:0 4px 16px}
+.div{height:1px;background:var(--bor);margin:14px 0}
+
+/* PORTAL */
+.portal-wrap{position:fixed;inset:0;z-index:45;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--n);animation:emerge .5s ease;padding:30px;text-align:center}
+@keyframes pulso{0%,100%{opacity:.5;transform:scale(1)}50%{opacity:.9;transform:scale(1.06)}}
+.portal-ic{font-size:3.5rem;margin-bottom:16px;animation:pulso 3s ease-in-out infinite;opacity:.7}
+
+/* CLAVE MUSICAL */
+.bloqueo{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;text-align:center;background:var(--n)}
+.bloqueo h2{font-family:var(--ser);font-weight:200;font-size:1.4rem;margin-bottom:6px;color:var(--luz)}
+.bloqueo p{color:var(--lt);font-style:italic;font-size:.86rem;margin-bottom:26px;max-width:280px;line-height:1.55}
+.teclas{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;max-width:320px;margin-bottom:20px}
+.tecla{width:50px;height:60px;border-radius:11px;background:var(--n2);border:1px solid var(--b2c);display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px;font-family:var(--ser);font-size:.8rem;color:var(--lt);cursor:pointer;transition:all .12s;user-select:none}
+.tecla:active,.tecla.toca{background:var(--oro);color:var(--n);transform:translateY(2px)}
+.melodia{display:flex;gap:6px;margin-bottom:16px;min-height:12px}
+.punto{width:10px;height:10px;border-radius:50%;background:var(--bru);transition:all .2s}
+.punto.on{background:var(--oro)}
+.bl-av{color:var(--oca);font-size:.78rem;font-style:italic;min-height:1.2em}
+.link-t{color:var(--ld);font-size:.72rem;text-decoration:underline;margin-top:8px;cursor:pointer;display:inline-block}
+
+/* AJUSTES */
+.aj-panel{position:fixed;inset:0;z-index:40;background:rgba(8,11,17,0.85);backdrop-filter:blur(20px);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px;animation:emerge .3s ease}
+.aj-card{background:var(--n2);border:1px solid var(--b2c);border-radius:20px;padding:24px;width:100%;max-width:320px}
+.aj-tit{font-family:var(--ser);font-size:1.1rem;font-weight:200;color:var(--luz);margin-bottom:20px;text-align:center}
+.aj-row{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--bor)}
+.aj-row:last-child{border-bottom:none}
+.aj-lbl{font-size:.86rem;color:var(--lt)}
+.toggle{width:44px;height:26px;border-radius:13px;border:1px solid var(--b2c);cursor:pointer;position:relative;transition:background .3s;flex-shrink:0}
+.toggle.on{background:var(--oro);border-color:var(--oro)}
+.toggle.off{background:var(--n3)}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--luz);transition:transform .3s;opacity:.9}
+.toggle.on::after{transform:translateX(18px)}
+
+/* TOAST */
+.toast{position:fixed;bottom:108px;left:50%;transform:translateX(-50%);background:var(--bru);border:1px solid var(--b2c);color:var(--luz);padding:9px 18px;border-radius:28px;font-size:.8rem;z-index:60;opacity:0;transition:opacity .3s;pointer-events:none;max-width:88%;text-align:center}
+.toast.ver{opacity:1}
+.oculto{display:none!important}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div id="contenido"></div></div>
+<nav class="nav" id="nav"></nav>
+<button class="fab" id="fab" onclick="abrirIdea()" title="Nueva idea">✦</button>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   ÁUREO v4 — Eje 1 completo con sistema de diseño aprobado
+   ============================================================ */
+
+/* Modo día/noche */
+const modoSis = () => window.matchMedia('(prefers-color-scheme:light)').matches ? 'light' : 'dark';
+let modoManual = DB_get('modoManual', null);
+function aplicarModo(){ document.documentElement.setAttribute('data-modo', modoManual || modoSis()); }
+window.matchMedia('(prefers-color-scheme:light)').addEventListener('change', ()=>{ if(!modoManual) aplicarModo(); });
+aplicarModo();
+
+/* Almacenamiento */
+function DB_get(k,d){ try{ const v=localStorage.getItem('aureo_'+k); return v!==null?JSON.parse(v):d; }catch(e){ return d; } }
+function DB_set(k,v){ try{ localStorage.setItem('aureo_'+k,JSON.stringify(v)); }catch(e){} }
+const uid = () => Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const hoyISO = () => new Date().toISOString().slice(0,10);
+
+/* Estado */
+let E = {
+  intenciones: DB_get('tareas',[]),
+  habitos:     DB_get('habitos',[
+    {id:uid(),nombre:'Gym',       ic:'🏋',dias:{},tipo:'registro'},
+    {id:uid(),nombre:'Arenero',   ic:'🐈',dias:{},tipo:'arenero'},
+    {id:uid(),nombre:'Leer',      ic:'📖',dias:{},tipo:'registro'},
+    {id:uid(),nombre:'Crear',     ic:'✦', dias:{},tipo:'registro'},
+    {id:uid(),nombre:'Crecer',    ic:'◇', dias:{},tipo:'registro'},
+    {id:uid(),nombre:'3L agua',   ic:'💧',dias:{},tipo:'registro'},
+  ]),
+  eventos:     DB_get('eventos',[]),
+  notas:       DB_get('notas',[]),
+  ideas:       DB_get('ideas',[]),
+  movimientos: DB_get('movimientos',[]),
+  metas:       DB_get('metas',[]),
+  mascotas:    DB_get('mascotas',[]),
+  plantas:     DB_get('plantas',[]),
+  vinculos:    DB_get('vinculos',[]),
+  suenos:      DB_get('suenos',[]),
+  hobbies:     DB_get('hobbies',[]),
+  viajes:      DB_get('viajes',[]),
+  profundos:   DB_get('profundos',[]),
+  clave:       DB_get('clave',null),
+  finOc:       DB_get('finOc',true),
+  ultimoAcceso:DB_get('ultimoAcceso',hoyISO()),
+  areneroTS:   DB_get('areneroTS',null),
+  areneroRacha:DB_get('areneroRacha',0),
+};
+function G(k){ DB_set(k==='intenciones'?'tareas':k, E[k]); }
+
+/* Limpiar intenciones del día anterior */
+function limpiarDia(){
+  const hoy=hoyISO();
+  if(E.ultimoAcceso !== hoy){
+    E.intenciones = E.intenciones.filter(t=>!t.done);
+    G('intenciones');
+    E.ultimoAcceso = hoy; DB_set('ultimoAcceso',hoy);
+  }
+}
+limpiarDia();
+
+/* Navegación */
+const EJES=[
+  {id:'umbral',  nom:'Umbral',  ic:'☉'},
+  {id:'mundos',  nom:'Mundos',  ic:'❀'},
+  {id:'finanzas',nom:'Finanzas',ic:'◈'},
+  {id:'interior',nom:'Núcleo',  ic:'☾'},
+];
+let vista='umbral', mundoAb=null, sesionOK=false, cartaOK=false, habMes=null;
+
+function irA(id){
+  if(id==='interior'&&E.clave&&!sesionOK){ mostrarPortal(); return; }
+  vista=id; mundoAb=null;
+  renderNav(); renderVista(id);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderNav(){
+  const areneroAlerta = alertaArenero();
+  document.getElementById('nav').innerHTML = EJES.map(e=>`
+    <button class="nav-btn ${e.id===vista?'activa':''}" onclick="irA('${e.id}')">
+      <span class="ic">${e.ic}</span>${e.nom}
+    </button>`).join('');
+}
+function renderVista(id){ document.getElementById('contenido').innerHTML=`<div class="vista activa">${VS[id]()}</div>`; }
+function render(){ renderNav(); renderVista(vista); }
+
+/* Arenero — alerta si pasaron más de 48h */
+function alertaArenero(){
+  if(!E.areneroTS) return false;
+  return (Date.now()-E.areneroTS) > 48*60*60*1000;
+}
+/* Desaparece cuando lleva 21 ciclos consecutivos bien */
+function areneroOK(){
+  return E.areneroRacha >= 21;
+}
+function limpiarArenero(){
+  const ahora = Date.now();
+  const yaEraAlerta = alertaArenero();
+  E.areneroTS = ahora; DB_set('areneroTS',ahora);
+  if(!yaEraAlerta){ E.areneroRacha = (E.areneroRacha||0)+1; }
+  else { E.areneroRacha = 0; }
+  DB_set('areneroRacha', E.areneroRacha);
+  render();
+  if(E.areneroRacha>=21) toast('El hábito del arenero ya es tuyo. ◐ desaparece.');
+  else toast('Arenero limpio ✓ Racha: '+E.areneroRacha+'/21');
+}
+
+/* Toast */
+let toastT;
+function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('ver'); clearTimeout(toastT); toastT=setTimeout(()=>t.classList.remove('ver'),2600); }
+
+/* Fecha y saludo */
+function fechaCorta(){ const d=new Date(); const dias=['domingo','lunes','martes','miércoles','jueves','viernes','sábado']; return dias[d.getDay()]+' '+d.getDate(); }
+function fechaFull(){ return new Date().toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long',year:'numeric'}); }
+function fechaMini(){ return new Date().toLocaleDateString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}); }
+function saludo(){ const h=new Date().getHours(); if(h<6)return 'La noche es tuya'; if(h<12)return 'Buenos días'; if(h<19)return 'Buenas tardes'; return 'Buenas noches'; }
+
+/* ============================================================
+   SISTEMA MÍSTICO
+   ============================================================ */
+function numeroDia(){
+  const d=new Date(); let n=d.getDate()+(d.getMonth()+1)+d.getFullYear();
+  n=String(n).split('').reduce((a,c)=>a+parseInt(c),0);
+  while(n>9&&n!==11&&n!==22&&n!==33) n=String(n).split('').reduce((a,c)=>a+parseInt(c),0);
+  return n;
+}
+function msgNum(n){ return ({1:'Día de inicio. Tu voluntad mueve.',2:'Día de escucha. La pausa construye.',3:'Día de expresión. Tu voz tiene poder.',4:'Día de estructura. Lo pequeño ordena lo grande.',5:'Día de movimiento. Algo cambia si te abres.',6:'Día de cuidado. Atiende lo que amas.',7:'Día de profundidad. Mira hacia adentro.',8:'Día de abundancia. Lo que construiste trabaja por ti.',9:'Día de cierre. Suelta lo que cumplió su ciclo.',11:'Día maestro. Tu intuición, encendida.',22:'Día maestro. Construye algo que dure.',33:'Día maestro. Ser puente para otros.'})[n]||'Día de presencia.'; }
+
+function faseLunar(){
+  const base=new Date(2000,0,6,18,14,0), CICLO=29.53058867;
+  const fase=(((new Date()-base)/864e5)%CICLO+CICLO)%CICLO;
+  const fs=[{ic:'🌑',nom:'Luna nueva',idx:0},{ic:'🌒',nom:'Luna creciente',idx:1},{ic:'🌓',nom:'Cuarto creciente',idx:2},{ic:'🌔',nom:'Gibosa creciente',idx:3},{ic:'🌕',nom:'Luna llena',idx:4},{ic:'🌖',nom:'Gibosa menguante',idx:5},{ic:'🌗',nom:'Cuarto menguante',idx:6},{ic:'🌘',nom:'Luna menguante',idx:7}];
+  const lim=[1.85,7.38,9.22,14.77,16.61,22.15,23.99,29.53];
+  let idx=fs.length-1; for(let i=0;i<lim.length;i++){ if(fase<lim[i]){idx=i;break;} }
+  return {...fs[idx],todas:fs};
+}
+
+const TAROT=[
+  {n:0,nom:'El Loco',arc:'Mayor',ic:'🌀',pal:'Libertad',msg:'El salto al vacío no es locura — es confianza en lo desconocido. Hoy algo comienza sin mapa.'},
+  {n:1,nom:'El Mago',arc:'Mayor',ic:'⚡',pal:'Voluntad',msg:'Tienes todo lo que necesitas. La pregunta no es si puedes, sino si decides.'},
+  {n:2,nom:'La Sacerdotisa',arc:'Mayor',ic:'🌙',pal:'Intuición',msg:'Lo que no se dice también sabe. Confía en lo que percibes antes de que lleguen las palabras.'},
+  {n:3,nom:'La Emperatriz',arc:'Mayor',ic:'🌿',pal:'Abundancia',msg:'Crear y nutrir son el mismo gesto. Hoy cuida lo que has sembrado.'},
+  {n:4,nom:'El Emperador',arc:'Mayor',ic:'🏛',pal:'Estructura',msg:'El poder real no necesita demostración. Construye desde la base.'},
+  {n:5,nom:'El Hierofante',arc:'Mayor',ic:'🔑',pal:'Tradición',msg:'Hay sabiduría en lo que vino antes. Hoy escucha más, habla menos.'},
+  {n:6,nom:'Los Enamorados',arc:'Mayor',ic:'♥',pal:'Elección',msg:'Toda elección auténtica viene de saber qué eres, no qué se espera de ti.'},
+  {n:7,nom:'El Carro',arc:'Mayor',ic:'🏹',pal:'Dirección',msg:'Mantén el rumbo aunque el camino tenga curvas. Las riendas son tuyas.'},
+  {n:8,nom:'La Fuerza',arc:'Mayor',ic:'🦁',pal:'Templanza',msg:'La fuerza más profunda es suave. Domina desde la calma, no desde el esfuerzo.'},
+  {n:9,nom:'El Ermitaño',arc:'Mayor',ic:'🕯',pal:'Soledad',msg:'La luz que buscas ya está en ti. A veces hay que alejarse para verla.'},
+  {n:10,nom:'La Rueda',arc:'Mayor',ic:'☯',pal:'Ciclos',msg:'Todo lo que sube baja y vuelve a subir. Observa sin aferrarte.'},
+  {n:11,nom:'La Justicia',arc:'Mayor',ic:'⚖',pal:'Equilibrio',msg:'Lo que das y recibes siempre se igualan. Actúa con claridad de conciencia.'},
+  {n:12,nom:'El Colgado',arc:'Mayor',ic:'🌊',pal:'Pausa',msg:'Rendirse no es derrota. A veces la única salida es ver desde otro ángulo.'},
+  {n:13,nom:'La Muerte',arc:'Mayor',ic:'🌑',pal:'Transformación',msg:'Lo que termina hace espacio para lo que viene. No es pérdida — es metamorfosis.'},
+  {n:14,nom:'La Templanza',arc:'Mayor',ic:'💧',pal:'Alquimia',msg:'Mezcla con paciencia. Las mejores cosas se crean despacio, en el punto medio exacto.'},
+  {n:15,nom:'El Diablo',arc:'Mayor',ic:'🔗',pal:'Sombra',msg:'Lo que te encadena lo elegiste alguna vez. Hoy puedes elegir distinto.'},
+  {n:16,nom:'La Torre',arc:'Mayor',ic:'⚡',pal:'Ruptura',msg:'Lo que cae tenía que caer. La destrucción de lo falso es el inicio de lo verdadero.'},
+  {n:17,nom:'La Estrella',arc:'Mayor',ic:'✦',pal:'Esperanza',msg:'Después de la tormenta, luz. Confía en el proceso aunque aún no veas el destino.'},
+  {n:18,nom:'La Luna',arc:'Mayor',ic:'🌕',pal:'Misterio',msg:'No todo lo que ves es real. No todo lo real se ve. Navega con intuición.'},
+  {n:19,nom:'El Sol',arc:'Mayor',ic:'☀',pal:'Alegría',msg:'Hoy brilla sin pedir permiso. La alegría auténtica no necesita justificarse.'},
+  {n:20,nom:'El Juicio',arc:'Mayor',ic:'🔔',pal:'Despertar',msg:'El llamado llegó. Hora de responder con toda tu verdad, sin excusas.'},
+  {n:21,nom:'El Mundo',arc:'Mayor',ic:'🌍',pal:'Completitud',msg:'Has llegado a algún final. Celebra antes de comenzar el próximo ciclo.'},
+  {n:22,nom:'As de Bastos',arc:'Bastos',ic:'🔥',pal:'Chispa',msg:'Una idea quiere nacer. Deja que empiece aunque no tenga forma clara.'},
+  {n:23,nom:'Dos de Bastos',arc:'Bastos',ic:'🔥',pal:'Visión',msg:'Ya tienes un pie en el futuro. Confía en lo que construyes.'},
+  {n:24,nom:'Tres de Bastos',arc:'Bastos',ic:'🔥',pal:'Expansión',msg:'Lo que plantaste comienza a crecer. El horizonte se amplía.'},
+  {n:25,nom:'Cuatro de Bastos',arc:'Bastos',ic:'🔥',pal:'Celebración',msg:'Hay algo que merece celebrarse hoy, aunque sea en silencio.'},
+  {n:26,nom:'Cinco de Bastos',arc:'Bastos',ic:'🔥',pal:'Conflicto',msg:'El caos creativo también es un proceso. No todo lo que choca destruye.'},
+  {n:27,nom:'Seis de Bastos',arc:'Bastos',ic:'🔥',pal:'Victoria',msg:'Tu avance merece reconocimiento. No minimices lo que lograste.'},
+  {n:28,nom:'Siete de Bastos',arc:'Bastos',ic:'🔥',pal:'Defensa',msg:'Mantén lo que es tuyo. A veces hay que sostener la posición con firmeza.'},
+  {n:29,nom:'Ocho de Bastos',arc:'Bastos',ic:'🔥',pal:'Velocidad',msg:'Las cosas se mueven rápido. Actúa ahora, analiza después.'},
+  {n:30,nom:'Nueve de Bastos',arc:'Bastos',ic:'🔥',pal:'Resistencia',msg:'Has llegado lejos. Un poco más. No te rindas aquí.'},
+  {n:31,nom:'Diez de Bastos',arc:'Bastos',ic:'🔥',pal:'Carga',msg:'Cargas demasiado. ¿Qué puedes soltar hoy?'},
+  {n:32,nom:'Sota de Bastos',arc:'Bastos',ic:'🔥',pal:'Entusiasmo',msg:'Una energía nueva y curiosa está disponible. Úsala antes de que se enfríe.'},
+  {n:33,nom:'Caballero de Bastos',arc:'Bastos',ic:'🔥',pal:'Impulso',msg:'Muévete con pasión pero sin perder el foco.'},
+  {n:34,nom:'Reina de Bastos',arc:'Bastos',ic:'🔥',pal:'Carisma',msg:'Tu presencia es poderosa hoy. Lidera desde la autenticidad.'},
+  {n:35,nom:'Rey de Bastos',arc:'Bastos',ic:'🔥',pal:'Liderazgo',msg:'Visión clara, acción comprometida. Toma decisiones con seguridad.'},
+  {n:36,nom:'As de Copas',arc:'Copas',ic:'💧',pal:'Amor',msg:'El corazón se abre. Recibe lo que llega sin calcularlo.'},
+  {n:37,nom:'Dos de Copas',arc:'Copas',ic:'💧',pal:'Conexión',msg:'Un vínculo profundo merece atención hoy. Nutre lo que importa.'},
+  {n:38,nom:'Tres de Copas',arc:'Copas',ic:'💧',pal:'Alegría',msg:'La alegría en comunidad se multiplica. Compártela.'},
+  {n:39,nom:'Cuatro de Copas',arc:'Copas',ic:'💧',pal:'Contemplación',msg:'Antes de rechazar lo que se ofrece, asegúrate de haberlo visto bien.'},
+  {n:40,nom:'Cinco de Copas',arc:'Copas',ic:'💧',pal:'Duelo',msg:'El dolor es real. Pero detrás de ti todavía quedan copas en pie.'},
+  {n:41,nom:'Seis de Copas',arc:'Copas',ic:'💧',pal:'Nostalgia',msg:'Toma lo bello del pasado. Suelta lo que duele.'},
+  {n:42,nom:'Siete de Copas',arc:'Copas',ic:'💧',pal:'Ilusión',msg:'No todas las opciones son reales. Elige con criterio, no solo con deseo.'},
+  {n:43,nom:'Ocho de Copas',arc:'Copas',ic:'💧',pal:'Partida',msg:'Dejar ir lo que ya no te alimenta es un acto de amor hacia ti.'},
+  {n:44,nom:'Nueve de Copas',arc:'Copas',ic:'💧',pal:'Deseo',msg:'Lo que deseas está más cerca de lo que crees. Permite que llegue.'},
+  {n:45,nom:'Diez de Copas',arc:'Copas',ic:'💧',pal:'Plenitud',msg:'La felicidad real no está en un lugar distante. Está en lo que ya tienes.'},
+  {n:46,nom:'Sota de Copas',arc:'Copas',ic:'💧',pal:'Sensibilidad',msg:'Tu sensibilidad es un regalo, no una debilidad. Déjala guiarte.'},
+  {n:47,nom:'Caballero de Copas',arc:'Copas',ic:'💧',pal:'Romance',msg:'Lo que llega hoy viene cargado de emoción. Recíbelo con el corazón abierto.'},
+  {n:48,nom:'Reina de Copas',arc:'Copas',ic:'💧',pal:'Intuición',msg:'Sientes lo que otros no ven. Confía en esa percepción profunda.'},
+  {n:49,nom:'Rey de Copas',arc:'Copas',ic:'💧',pal:'Ecuanimidad',msg:'Emoción y razón en equilibrio. Así se toman las mejores decisiones.'},
+  {n:50,nom:'As de Espadas',arc:'Espadas',ic:'🗡',pal:'Claridad',msg:'La verdad corta, pero libera. Hoy la claridad mental es tu herramienta.'},
+  {n:51,nom:'Dos de Espadas',arc:'Espadas',ic:'🗡',pal:'Impasse',msg:'¿Qué necesitas para poder decidir?'},
+  {n:52,nom:'Tres de Espadas',arc:'Espadas',ic:'🗡',pal:'Dolor',msg:'El corazón duele porque algo importó. Honra eso antes de seguir.'},
+  {n:53,nom:'Cuatro de Espadas',arc:'Espadas',ic:'🗡',pal:'Descanso',msg:'El descanso no es derrota — es estrategia.'},
+  {n:54,nom:'Cinco de Espadas',arc:'Espadas',ic:'🗡',pal:'Conflicto',msg:'No toda batalla vale la pena ganar. A veces lo más inteligente es retirarse.'},
+  {n:55,nom:'Seis de Espadas',arc:'Espadas',ic:'🗡',pal:'Tránsito',msg:'Te alejas de algo difícil hacia aguas más tranquilas. El camino mejora.'},
+  {n:56,nom:'Siete de Espadas',arc:'Espadas',ic:'🗡',pal:'Astucia',msg:'Hay una jugada inteligente disponible. Actúa con discreción.'},
+  {n:57,nom:'Ocho de Espadas',arc:'Espadas',ic:'🗡',pal:'Limitación',msg:'La jaula que ves puede no ser tan sólida como parece. Prueba moverse.'},
+  {n:58,nom:'Nueve de Espadas',arc:'Espadas',ic:'🗡',pal:'Ansiedad',msg:'Lo que temes de noche rara vez ocurre de día.'},
+  {n:59,nom:'Diez de Espadas',arc:'Espadas',ic:'🗡',pal:'Fin',msg:'Toca fondo. Desde aquí solo se sube.'},
+  {n:60,nom:'Sota de Espadas',arc:'Espadas',ic:'🗡',pal:'Vigilancia',msg:'Observa con más atención. No todo lo que ves es lo que parece.'},
+  {n:61,nom:'Caballero de Espadas',arc:'Espadas',ic:'🗡',pal:'Acción',msg:'Movimiento rápido, mente afilada. Asegúrate de ir en la dirección correcta.'},
+  {n:62,nom:'Reina de Espadas',arc:'Espadas',ic:'🗡',pal:'Agudeza',msg:'Tu mente analítica es tu poder hoy. Ve con claridad.'},
+  {n:63,nom:'Rey de Espadas',arc:'Espadas',ic:'🗡',pal:'Autoridad',msg:'Lidera desde la razón y la justicia. Las decisiones firmes también pueden ser compasivas.'},
+  {n:64,nom:'As de Oros',arc:'Oros',ic:'🌕',pal:'Manifestación',msg:'Una nueva oportunidad material toma forma. Ábrele la puerta.'},
+  {n:65,nom:'Dos de Oros',arc:'Oros',ic:'🌕',pal:'Equilibrio',msg:'Puedes con todo, pero elige qué merece tu energía primero.'},
+  {n:66,nom:'Tres de Oros',arc:'Oros',ic:'🌕',pal:'Artesanía',msg:'El trabajo bien hecho habla por sí solo. Concentra tu atención en el oficio.'},
+  {n:67,nom:'Cuatro de Oros',arc:'Oros',ic:'🌕',pal:'Seguridad',msg:'Cuidar lo que tienes es sabio. Pero aferrarse demasiado puede detener el flujo.'},
+  {n:68,nom:'Cinco de Oros',arc:'Oros',ic:'🌕',pal:'Escasez',msg:'La ayuda está disponible si la buscas. No cargues este peso sola.'},
+  {n:69,nom:'Seis de Oros',arc:'Oros',ic:'🌕',pal:'Generosidad',msg:'Dar y recibir están en equilibrio hoy. Confía en el intercambio.'},
+  {n:70,nom:'Siete de Oros',arc:'Oros',ic:'🌕',pal:'Paciencia',msg:'Sigue regando, aunque no veas el resultado todavía.'},
+  {n:71,nom:'Ocho de Oros',arc:'Oros',ic:'🌕',pal:'Dedicación',msg:'La maestría se construye en la repetición consciente.'},
+  {n:72,nom:'Nueve de Oros',arc:'Oros',ic:'🌕',pal:'Independencia',msg:'Has construido algo propio. Disfruta esa abundancia sin culpa.'},
+  {n:73,nom:'Diez de Oros',arc:'Oros',ic:'🌕',pal:'Legado',msg:'Lo que construyes trasciende el momento. Piensa en lo que quieres dejar.'},
+  {n:74,nom:'Sota de Oros',arc:'Oros',ic:'🌕',pal:'Estudio',msg:'Hay algo que aprender hoy. Acércate con mente de principiante.'},
+  {n:75,nom:'Caballero de Oros',arc:'Oros',ic:'🌕',pal:'Constancia',msg:'No es el más rápido, sino el más constante quien llega.'},
+  {n:76,nom:'Reina de Oros',arc:'Oros',ic:'🌕',pal:'Cuidado',msg:'Cuida tu cuerpo y tu entorno hoy. Nutrición, tierra, presencia.'},
+  {n:77,nom:'Rey de Oros',arc:'Oros',ic:'🌕',pal:'Prosperidad',msg:'La seguridad que construiste es real. Úsala para crear algo más.'},
+];
+function cartaDia(){ const d=new Date(); const s=d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate(); return {...TAROT[s%TAROT.length], invertida:Math.floor(s/TAROT.length)%3===0}; }
+
+const MAXIMAS=['No estropees lo que tienes deseando lo que no tienes. — Epicuro','No son las cosas las que nos perturban, sino nuestros juicios sobre ellas. — Epicteto','El placer más alto es la ausencia de dolor y de turbación en el alma.','Confina tu vida a lo que depende de ti; ahí está tu libertad.','No pidas que las cosas sucedan como quieres; quiere que sucedan como suceden.','Rico no es quien más tiene, sino quien menos necesita.','Cada día es una vida en pequeño: vívelo como si bastara.','Lo que está en tu poder: tu juicio, tu deseo, tu rechazo. Lo demás, déjalo ir.','Saborea este instante; no volverá, y por eso vale.','La amistad recorre el mundo anunciándonos que despertemos a la dicha.','Hoy escapé a toda circunstancia; mejor dicho, expulsé toda circunstancia de mí.','La templanza no apaga el placer: lo afina.','Hay una dignidad en no necesitar aprobación.','El cuerpo pide poco; el alma, sin disciplina, lo pide todo.','Lo que resistes, persiste. Lo que observas con calma, se transforma.'];
+let mxIdx=DB_get('mxIdx',Math.floor(Math.random()*MAXIMAS.length));
+function rotarMax(){ const el=document.getElementById('max-txt'); if(!el)return; el.style.opacity=0; setTimeout(()=>{ mxIdx=(mxIdx+1)%MAXIMAS.length; DB_set('mxIdx',mxIdx); el.textContent=MAXIMAS[mxIdx]; el.style.opacity=1; },320); }
+
+/* ============================================================
+   VISTAS
+   ============================================================ */
+const VS={};
+
+VS.umbral=()=>{
+  const carta=cartaDia(), luna=faseLunar(), nd=numeroDia();
+  const total=E.intenciones.length, hechas=E.intenciones.filter(t=>t.done).length, pend=total-hechas;
+  const ciclo=luna.todas.map(f=>`<span class="lf ${f.idx===luna.idx?'actual':f.idx<luna.idx?'pasado':'futuro'}" title="${f.nom}">${f.ic}</span>`).join('');
+
+  const cartaHTML = cartaOK ? `
+    <div class="carta-exp">
+      <div class="ce-in">
+        <div class="ce-top">
+          <div class="ce-arc">${carta.arc}${carta.n<22?' · arcano '+carta.n:''}</div>
+          <button class="ce-x" onclick="toggleCarta()">✕</button>
+        </div>
+        <span class="ce-ori ${carta.invertida?'ori-i':'ori-d'}">${carta.invertida?'↓ invertida':'↑ derecha'}</span>
+        <span class="ce-ic">${carta.ic}</span>
+        <div class="ce-nom">${carta.nom}</div>
+        <span class="ce-pal">${carta.pal}</span>
+        <p class="ce-msg">${carta.msg}${carta.invertida?' Su sombra también habla hoy.':''}</p>
+        <div class="luna-ciclo">${ciclo}</div>
+        <div class="luna-nom">${luna.nom}</div>
+        <div class="num-dia">
+          <span class="nd-n">${nd}</span>
+          <span class="nd-m">${msgNum(nd)}</span>
+        </div>
+      </div>
+    </div>` : `
+    <div class="carta-col" onclick="toggleCarta()">
+      <span class="cc-ic">${carta.ic}</span>
+      <div class="cc-body">
+        <div class="cc-arc">${carta.arc}${carta.n<22?' · arcano '+carta.n:''}</div>
+        <div class="cc-nom">${carta.nom}</div>
+        <div class="cc-pal">${carta.pal}</div>
+        <div class="cc-hint">toca para abrir la carta del día</div>
+      </div>
+      <span class="cc-chev">▾</span>
+    </div>`;
+
+  return `
+  <div class="ucab">
+    <button class="ucab-btn" onclick="mostrarAjustes()">⚙</button>
+    <div class="ucab-centro">
+      <div class="fecha-d" onclick="toast('${fechaFull()}')">${fechaCorta()}</div>
+      <div class="saludo-t">${saludo()}</div>
+    </div>
+    <div style="width:36px"></div>
+  </div>
+
+  ${cartaHTML}
+
+  <div class="maxima-b" onclick="rotarMax()">
+    <div class="max-txt" id="max-txt" style="transition:opacity .32s">${MAXIMAS[mxIdx]}</div>
+    <div class="max-hint">toca para cambiar · epicúrea · estoica</div>
+  </div>
+
+  <div class="slbl">lo que hoy elijo hacer</div>
+  <div class="tarjeta">
+    <div class="t-sub">${total?hechas+' cumplidas · '+pend+' pendientes':'Lo que hoy depende de mí'}</div>
+    <div class="fila" style="margin-bottom:10px">
+      <input id="nInt" placeholder="Una intención para hoy…" onkeydown="if(event.key==='Enter')addInt()">
+      <button class="btn-ic btn-oro" onclick="addInt()">+</button>
+    </div>
+    <div id="lInt">${intencionesHTML()}</div>
+  </div>
+
+  <div class="slbl">lo que cultivo</div>
+  <div class="tarjeta">
+    <div class="t-sub">Lo que practico en silencio me define</div>
+    <div id="lHab">${habitosHTML()}</div>
+    <div class="div"></div>
+    <div class="fila">
+      <input id="nHab" placeholder="Nuevo hábito…" onkeydown="if(event.key==='Enter')addHab()">
+      <button class="btn" onclick="addHab()">Añadir</button>
+    </div>
+  </div>
+
+  <div class="slbl">lo que recuerdo</div>
+  <div class="tarjeta">
+    <div class="t-sub">Lo que no quiero olvidar, anotado para soltarlo de la mente</div>
+    <div class="fila" style="margin-bottom:10px">
+      <input type="date" id="evF" style="flex:0 0 auto;width:42%">
+      <input id="evT" placeholder="¿Qué recuerdo?">
+      <button class="btn-ic btn-oro" onclick="addEvento()">+</button>
+    </div>
+    <div class="fila" style="margin-bottom:10px;gap:6px">
+      ${['personal','salud','viaje','otro'].map(c=>`<button class="btn" style="flex:1;font-size:.72rem;padding:6px 4px" id="cat-${c}" onclick="selCat('${c}')">${c}</button>`).join('')}
+    </div>
+    <div id="lEv">${eventosHTML()}</div>
+  </div>
+
+  <div class="slbl">lo que pienso</div>
+  <div class="tarjeta">
+    <div class="t-sub">Pensamiento libre, sin orden ni juicio</div>
+    <textarea id="nNota" rows="3" placeholder="Escribe lo que pase por tu mente…"></textarea>
+    <button class="btn btn-oro" style="margin-top:8px;width:100%" onclick="addNota()">Guardar</button>
+    <div id="lNotas" style="margin-top:12px">${notasHTML()}</div>
+  </div>
+
+  <div class="slbl">mis ideas</div>
+  <div class="tarjeta">
+    <div class="t-sub">Chispas capturadas al vuelo · toca ✦ en cualquier momento</div>
+    <div id="lIdeas">${ideasHTML()}</div>
+  </div>`;
+};
+
+function toggleCarta(){ cartaOK=!cartaOK; renderVista('umbral'); if(cartaOK) setTimeout(()=>document.querySelector('.carta-exp')?.scrollIntoView({behavior:'smooth',block:'nearest'}),50); }
+
+/* Intenciones */
+function intencionesHTML(){
+  if(!E.intenciones.length) return '<div class="vacio">Lo que hoy depende de mí está por escribirse.</div>';
+  return E.intenciones.map(t=>`
+    <div class="item ${t.done?'done':''}">
+      <div class="check ${t.done?'on':''}" onclick="toggleInt('${t.id}')">${t.done?'✓':''}</div>
+      <div class="item-txt">${esc(t.txt)}</div>
+      <button class="item-x" onclick="delInt('${t.id}')">×</button>
+    </div>`).join('');
+}
+function addInt(){ const i=document.getElementById('nInt'); const v=i.value.trim(); if(!v)return; E.intenciones.push({id:uid(),txt:v,done:false}); G('intenciones'); i.value=''; const l=document.getElementById('lInt'); if(l)l.innerHTML=intencionesHTML(); }
+function toggleInt(id){ const t=E.intenciones.find(x=>x.id===id); if(!t)return; t.done=!t.done; G('intenciones'); const l=document.getElementById('lInt'); if(l)l.innerHTML=intencionesHTML(); if(t.done)toast('Cumplido.'); }
+function delInt(id){ E.intenciones=E.intenciones.filter(x=>x.id!==id); G('intenciones'); const l=document.getElementById('lInt'); if(l)l.innerHTML=intencionesHTML(); }
+
+/* Hábitos */
+function diasSem(){ const d=new Date(),dow=(d.getDay()+6)%7,lun=new Date(d); lun.setDate(d.getDate()-dow); return Array.from({length:7},(_,i)=>{ const x=new Date(lun); x.setDate(lun.getDate()+i); return x.toISOString().slice(0,10); }); }
+function diasMes(){ const d=new Date(),a=d.getFullYear(),m=d.getMonth(),ini=(new Date(a,m,1).getDay()+6)%7,ult=new Date(a,m+1,0).getDate(),dias=[]; for(let i=0;i<ini;i++)dias.push(null); for(let i=1;i<=ult;i++)dias.push(new Date(a,m,i).toISOString().slice(0,10)); return dias; }
+const LBL=['L','M','M','J','V','S','D'];
+function habitosHTML(){
+  if(!E.habitos.length) return '<div class="vacio">Aún no cultivo hábitos.</div>';
+  const sem=diasSem();
+  const hoy=hoyISO();
+  const cols=E.habitos.map(h=>{
+    const mesAb=habMes===h.id;
+    const mesHTML=mesAb?
+      `<div class="hab-mes-wrap"><div class="mes-lbls">${LBL.map(l=>`<span>${l}</span>`).join('')}</div><div class="mes-grid">${diasMes().map(f=>f?`<div class="mes-dia ${h.dias[f]?'on':''} ${f===hoy?'hoy':''}" onclick="toggleHab('${h.id}','${f}')">${parseInt(f.slice(-2))}</div>`:'<div class="mes-dia fuera"></div>').join('')}</div></div>`
+      :'';
+    return `<div class="hab-col ${h.dias[hoy]?'hecho':''}">
+      <div class="hab-ic" onclick="toggleHab('${h.id}','${hoy}')">${h.ic||'◉'}</div>
+      <div class="hab-bars">${sem.map((f,i)=>`<div class="hab-bar ${h.dias[f]?'on':''} ${f===hoy?'hoy':''}" onclick="toggleHab('${h.id}','${f}')" title="${LBL[i]}"></div>`).join('')}</div>
+      <div class="hab-nom-mini" onclick="toggleMesH('${h.id}')">${esc(h.nombre)}</div>
+      <button class="hab-del" onclick="delHab('${h.id}')">×</button>
+      ${mesHTML}
+    </div>`;
+  }).join('');
+  return `<div class="hab-grid">${cols}</div>`;
+}
+function toggleMesH(id){ habMes=habMes===id?null:id; const l=document.getElementById('lHab'); if(l)l.innerHTML=habitosHTML(); }
+function addHab(){ const i=document.getElementById('nHab'); const v=i.value.trim(); if(!v)return; E.habitos.push({id:uid(),nombre:v,dias:{},tipo:'registro'}); G('habitos'); i.value=''; const l=document.getElementById('lHab'); if(l)l.innerHTML=habitosHTML(); }
+function toggleHab(id,f){ const h=E.habitos.find(x=>x.id===id); if(!h)return; h.dias[f]=!h.dias[f]; G('habitos'); const l=document.getElementById('lHab'); if(l)l.innerHTML=habitosHTML(); }
+function delHab(id){ E.habitos=E.habitos.filter(x=>x.id!==id); G('habitos'); const l=document.getElementById('lHab'); if(l)l.innerHTML=habitosHTML(); }
+
+/* Eventos */
+let catSel='personal';
+function selCat(c){ catSel=c; document.querySelectorAll('[id^="cat-"]').forEach(b=>{ const act=b.id==='cat-'+c; b.style.background=act?'var(--oro)':''; b.style.color=act?'var(--n)':''; b.style.borderColor=act?'var(--oro)':''; }); }
+function eventosHTML(){
+  const ev=[...E.eventos].sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  if(!ev.length) return '<div class="vacio">Nada anotado todavía.</div>';
+  return ev.map(e=>`<div class="ev-item">
+    <div class="ev-fecha">${new Date(e.fecha+'T00:00').toLocaleDateString('es-ES',{day:'numeric',month:'short'})}</div>
+    <div style="flex:1">
+      <span class="ev-cat cat-${e.cat||'otro'}">${e.cat||'otro'}</span>
+      <span style="font-size:.88rem;margin-left:8px">${esc(e.txt)}</span>
+    </div>
+    <button class="item-x" onclick="delEv('${e.id}')">×</button>
+  </div>`).join('');
+}
+function addEvento(){ const f=document.getElementById('evF').value,t=document.getElementById('evT').value.trim(); if(!f||!t){toast('Falta fecha o descripción');return;} E.eventos.push({id:uid(),fecha:f,txt:t,cat:catSel}); G('eventos'); document.getElementById('evT').value=''; const l=document.getElementById('lEv'); if(l)l.innerHTML=eventosHTML(); }
+function delEv(id){ E.eventos=E.eventos.filter(x=>x.id!==id); G('eventos'); const l=document.getElementById('lEv'); if(l)l.innerHTML=eventosHTML(); }
+
+/* Notas */
+function notasHTML(){ if(!E.notas.length)return ''; return E.notas.slice(0,3).map(n=>`<div class="nota"><div class="nota-fecha">${n.fecha}</div><button class="nota-x" onclick="delNota('${n.id}')">×</button><div class="nota-txt">${esc(n.txt)}</div></div>`).join(''); }
+function addNota(){ const t=document.getElementById('nNota').value.trim(); if(!t)return; E.notas.unshift({id:uid(),txt:t,fecha:fechaMini()}); G('notas'); document.getElementById('nNota').value=''; const l=document.getElementById('lNotas'); if(l)l.innerHTML=notasHTML(); toast('Guardado.'); }
+function delNota(id){ E.notas=E.notas.filter(x=>x.id!==id); G('notas'); const l=document.getElementById('lNotas'); if(l)l.innerHTML=notasHTML(); }
+
+/* Ideas */
+function ideasHTML(){ if(!E.ideas.length)return '<div class="vacio">Las ideas llegan cuando las llamas. Toca ✦.</div>'; return E.ideas.map(i=>`<div class="idea-item"><span class="idea-ic">✦</span><div class="item-txt">${esc(i.txt)}</div><button class="item-x" onclick="delIdea('${i.id}')">×</button></div>`).join(''); }
+function delIdea(id){ E.ideas=E.ideas.filter(x=>x.id!==id); G('ideas'); const l=document.getElementById('lIdeas'); if(l)l.innerHTML=ideasHTML(); }
+
+/* FAB — botón flotante de ideas */
+function abrirIdea(){
+  let m=document.getElementById('idea-modal'); if(m){m.remove();return;}
+  m=document.createElement('div'); m.id='idea-modal'; m.className='idea-modal';
+  m.innerHTML=`<div class="idea-sheet">
+    <div class="idea-tit">✦ captura tu idea</div>
+    <textarea id="idea-input" rows="3" placeholder="Lo que acaba de aparecer…" style="margin-bottom:12px"></textarea>
+    <div class="fila">
+      <button class="btn" style="flex:1" onclick="cerrarIdea()">Cancelar</button>
+      <button class="btn btn-oro" style="flex:1" onclick="guardarIdea()">Guardar</button>
+    </div>
+  </div>`;
+  document.body.appendChild(m);
+  setTimeout(()=>document.getElementById('idea-input')?.focus(),100);
+}
+function cerrarIdea(){ const m=document.getElementById('idea-modal'); if(m)m.remove(); }
+function guardarIdea(){ const t=document.getElementById('idea-input')?.value.trim(); if(!t)return; E.ideas.unshift({id:uid(),txt:t,fecha:fechaMini()}); G('ideas'); cerrarIdea(); const l=document.getElementById('lIdeas'); if(l)l.innerHTML=ideasHTML(); toast('Idea guardada ✦'); }
+
+/* ============================================================
+   MUNDOS
+   ============================================================ */
+const COLS={
+  mascotas:{nom:'Gatas',   ic:'🐈', pl:'Lina o Frida…',          frase:'Quien cuida a otro ser, se cuida a sí mismo.'},
+  plantas: {nom:'Plantas', ic:'❧',  pl:'Una planta y su nombre',  frase:'Cultivar un jardín es creer en el mañana.'},
+  vinculos:{nom:'Vínculos',ic:'⬡',  pl:'Una persona que importa', frase:'De todo lo que la sabiduría procura, la amistad es lo mayor.'},
+  suenos:  {nom:'Decretos',ic:'◇',  pl:'Lo que decreto en presente…',frase:'Apunta lejos, pero goza el camino.'},
+  hobbies: {nom:'Hobbies', ic:'❉',  pl:'Algo que me da vida',     frase:'El ocio bien usado es alimento del alma.'},
+  viajes:  {nom:'Viajes',  ic:'➤',  pl:'Un lugar, ido o soñado',  frase:'Viajar no es huir: es ensanchar la mirada.'},
+};
+
+VS.mundos=()=>{
+  if(mundoAb==='mascotas') return vistaMascotas();
+  if(mundoAb) return vistaCol(mundoAb);
+  const alerta=alertaArenero()&&!areneroOK();
+  return `
+    <div style="padding-top:calc(env(safe-area-inset-top)+24px)"></div>
+    <div class="tit-mundo"><span class="ic">❀</span>Mundos</div>
+    <div style="color:var(--ld);font-size:.8rem;font-style:italic;margin:0 4px 18px">Lo que habito, cuido y construyo</div>
+    <div class="grid2">
+      <div class="mini" onclick="abrirMundo('mascotas')">
+        <span class="ic ${alerta?'alerta':'normal'}">${alerta?'◐':'🐈'}</span>
+        <div class="mini-nom">Gatas</div>
+        <div class="mini-cont">${alerta?'arenero · revisa':'Lina · Frida'}</div>
+      </div>
+      ${Object.entries(COLS).filter(([k])=>k!=='mascotas').map(([k,c])=>`
+        <div class="mini" onclick="abrirMundo('${k}')">
+          <span class="ic normal">${c.ic}</span>
+          <div class="mini-nom">${c.nom}</div>
+          <div class="mini-cont">${(E[k]||[]).length} registro${(E[k]||[]).length!==1?'s':''}</div>
+        </div>`).join('')}
+      <div class="mini" onclick="toast('Cocina · próximamente')">
+        <span class="ic normal">♨</span>
+        <div class="mini-nom">Cocina</div>
+        <div class="mini-cont">próximamente</div>
+      </div>
+    </div>`;
+};
+
+function vistaMascotas(){
+  const alerta=alertaArenero()&&!areneroOK();
+  const racha=E.areneroRacha||0;
+  const ts=E.areneroTS;
+  const horas=ts?Math.floor((Date.now()-ts)/3600000):null;
+  return `
+    <div style="padding-top:calc(env(safe-area-inset-top)+16px)"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 4px">
+      <button class="btn-ic" onclick="cerrarMundo()">‹</button>
+      <div class="tit-mundo" style="margin:0"><span class="ic">🐈</span>Lina · Frida</div>
+    </div>
+    <div class="frase-m" style="margin-top:14px">Quien cuida a otro ser, se cuida a sí mismo.</div>
+    <div class="tarjeta">
+      <div class="t-tit"><span class="ic ${alerta?'':''}">◉</span>Arenero</div>
+      <div class="t-sub">${ts?(alerta?'◐ han pasado más de 48h — es momento de limpiar':'último lavado hace '+horas+'h'):'Aún no registras la primera limpieza'}</div>
+      ${!areneroOK()?`
+        <button class="btn btn-oro" style="width:100%;margin-bottom:10px" onclick="limpiarArenero()">Limpié el arenero ahora</button>
+        <div style="font-size:.72rem;color:var(--ld);text-align:center;font-style:italic">Racha de cuidado: ${racha}/21 · cuando llegues a 21 este recordatorio desaparece</div>
+      `:`<div style="font-size:.86rem;color:var(--sal);text-align:center;font-style:italic;padding:8px 0">Este hábito ya es tuyo. El recordatorio descansó.</div>`}
+    </div>
+    <div class="tarjeta">
+      <div class="t-tit"><span class="ic">🐈</span>Registro de Lina y Frida</div>
+      <div class="t-sub">Notas, visitas al vet, recuerdos</div>
+      <div class="fila" style="margin-bottom:10px">
+        <input id="cIn" placeholder="Lina o Frida…" onkeydown="if(event.key==='Enter')addCol('mascotas')">
+        <button class="btn-ic btn-oro" onclick="addCol('mascotas')">+</button>
+      </div>
+      <textarea id="cNota" rows="2" placeholder="Nota o detalle…" style="margin-bottom:10px"></textarea>
+      <div id="cLista">${colHTML('mascotas')}</div>
+    </div>`;
+}
+
+function abrirMundo(k){ mundoAb=k; renderVista('mundos'); window.scrollTo(0,0); }
+function cerrarMundo(){ mundoAb=null; renderVista('mundos'); }
+function vistaCol(k){ const c=COLS[k]; return `
+    <div style="padding-top:calc(env(safe-area-inset-top)+16px)"></div>
+    <div style="display:flex;align-items:center;gap:10px;margin:0 0 4px">
+      <button class="btn-ic" onclick="cerrarMundo()">‹</button>
+      <div class="tit-mundo" style="margin:0"><span class="ic">${c.ic}</span>${c.nom}</div>
+    </div>
+    <div class="frase-m" style="margin-top:14px">${c.frase}</div>
+    <div class="tarjeta">
+      <div class="fila" style="margin-bottom:10px">
+        <input id="cIn" placeholder="${c.pl}" onkeydown="if(event.key==='Enter')addCol('${k}')">
+        <button class="btn-ic btn-oro" onclick="addCol('${k}')">+</button>
+      </div>
+      <textarea id="cNota" rows="2" placeholder="Nota o detalle (opcional)…" style="margin-bottom:10px"></textarea>
+      <div id="cLista">${colHTML(k)}</div>
+    </div>`; }
+function colHTML(k){ if(!(E[k]||[]).length)return '<div class="vacio">Aún no hay nada aquí.</div>'; return E[k].map(it=>`<div class="nota"><button class="nota-x" onclick="delCol('${k}','${it.id}')">×</button><div class="nota-txt"><strong style="font-family:var(--ser);font-weight:300;color:var(--oro)">${esc(it.titulo)}</strong>${it.nota?'<br><span style="color:var(--lt);font-size:.86rem">'+esc(it.nota)+'</span>':''}</div></div>`).join(''); }
+function addCol(k){ const t=document.getElementById('cIn')?.value.trim(),n=document.getElementById('cNota')?.value.trim(); if(!t)return; if(!E[k])E[k]=[]; E[k].unshift({id:uid(),titulo:t,nota:n}); G(k); document.getElementById('cIn').value=''; document.getElementById('cNota').value=''; document.getElementById('cLista').innerHTML=colHTML(k); }
+function delCol(k,id){ E[k]=E[k].filter(x=>x.id!==id); G(k); document.getElementById('cLista').innerHTML=colHTML(k); }
+
+/* ============================================================
+   FINANZAS
+   ============================================================ */
+VS.finanzas=()=>{
+  const bal=E.movimientos.reduce((s,m)=>s+(m.tipo==='ent'?m.monto:-m.monto),0),oc=E.finOc;
+  return `
+    <div style="padding-top:calc(env(safe-area-inset-top)+24px)"></div>
+    <div class="tit-mundo"><span class="ic">◈</span>Finanzas</div>
+    <div style="color:var(--ld);font-size:.8rem;font-style:italic;margin:0 4px 18px">El dinero compra serenidad solo hasta cierto punto; conozco ese punto.</div>
+    <div class="tarjeta">
+      <div class="bal-wrap">
+        ${oc?`<div class="bal-oc">· · · · ·</div>`:`<div class="bal-num">${fmtM(bal)}</div>`}
+        <div class="bal-lbl">balance del registro</div>
+        <button class="btn" style="margin-top:8px;font-size:.76rem" onclick="toggleFinOc()">${oc?'Mostrar':'Ocultar'}</button>
+      </div>
+      <div class="fila" style="margin-bottom:8px">
+        <input id="mT" placeholder="Concepto"><input id="mM" type="number" inputmode="decimal" placeholder="0" style="flex:0 0 76px">
+      </div>
+      <div class="fila">
+        <button class="btn" style="flex:1" onclick="addMov('ent')">Ingreso</button>
+        <button class="btn" style="flex:1" onclick="addMov('sal')">Gasto</button>
+      </div>
+      <div id="lMov" style="margin-top:12px">${movHTML(oc)}</div>
+    </div>
+    <div class="tarjeta">
+      <div class="t-tit"><span class="ic">◎</span>Metas</div>
+      <div class="t-sub">Lo que construyo con paciencia</div>
+      <div class="fila" style="margin-bottom:8px">
+        <input id="mtT" placeholder="Meta"><input id="mtM" type="number" inputmode="decimal" placeholder="Objetivo" style="flex:0 0 88px">
+      </div>
+      <button class="btn btn-oro" style="width:100%;margin-bottom:10px" onclick="addMeta()">Añadir meta</button>
+      <div id="lMetas">${metasHTML()}</div>
+    </div>`;
+};
+function toggleFinOc(){ E.finOc=!E.finOc; G('finOc'); renderVista('finanzas'); }
+function fmtM(n){ return '$'+Math.round(n).toLocaleString('es-CL'); }
+function movHTML(oc){ if(!E.movimientos.length)return '<div class="vacio">Sin movimientos.</div>'; return E.movimientos.slice(0,30).map(m=>`<div class="mov"><span>${esc(m.txt)}</span><span><span class="mov-val ${m.tipo}">${oc?'···':(m.tipo==='ent'?'+':'−')+fmtM(m.monto)}</span><button class="item-x" onclick="delMov('${m.id}')">×</button></span></div>`).join(''); }
+function addMov(tipo){ const t=document.getElementById('mT').value.trim(),m=parseFloat(document.getElementById('mM').value); if(!t||isNaN(m)||m<=0){toast('Falta concepto o monto');return;} E.movimientos.unshift({id:uid(),txt:t,monto:m,tipo,fecha:hoyISO()}); G('movimientos'); document.getElementById('mT').value=''; document.getElementById('mM').value=''; renderVista('finanzas'); }
+function delMov(id){ E.movimientos=E.movimientos.filter(x=>x.id!==id); G('movimientos'); renderVista('finanzas'); }
+function metasHTML(){ if(!E.metas.length)return '<div class="vacio">Sin metas fijadas.</div>'; return E.metas.map(m=>`<div class="item"><div class="item-txt">◎ ${esc(m.txt)} <span style="color:var(--oro);font-family:var(--ser);font-size:.78rem">${fmtM(m.monto)}</span></div><button class="item-x" onclick="delMeta('${m.id}')">×</button></div>`).join(''); }
+function addMeta(){ const t=document.getElementById('mtT').value.trim(),m=parseFloat(document.getElementById('mtM').value); if(!t||isNaN(m)){toast('Falta meta o monto');return;} E.metas.push({id:uid(),txt:t,monto:m}); G('metas'); document.getElementById('mtT').value=''; document.getElementById('mtM').value=''; document.getElementById('lMetas').innerHTML=metasHTML(); }
+function delMeta(id){ E.metas=E.metas.filter(x=>x.id!==id); G('metas'); document.getElementById('lMetas').innerHTML=metasHTML(); }
+
+/* ============================================================
+   INTERIOR / NÚCLEO
+   ============================================================ */
+VS.interior=()=>`
+  <div style="padding-top:calc(env(safe-area-inset-top)+24px)"></div>
+  <div class="tit-mundo"><span class="ic">☾</span>Núcleo</div>
+  <div style="color:var(--ld);font-size:.8rem;font-style:italic;margin:0 4px 18px">Lo que no digo en voz alta también me construye.</div>
+  <div class="tarjeta" style="border-color:rgba(155,125,155,0.18)">
+    <div class="t-tit"><span class="ic" style="color:var(--cir)">◐</span>Pensamientos profundos</div>
+    <div class="t-sub">Aquí no hay juicio. Nadie más lo verá.</div>
+    <textarea id="pTxt" rows="4" placeholder="Escríbelo. Déjalo aquí."></textarea>
+    <button class="btn btn-oro" style="margin-top:8px;width:100%" onclick="addProf()">Dejarlo aquí</button>
+    <div id="lProf" style="margin-top:12px">${profHTML()}</div>
+  </div>
+  <div style="text-align:center;margin-top:10px">
+    ${E.clave?'<span class="link-t" onclick="quitarClave()">Quitar clave musical</span>':'<span class="link-t" onclick="configurarClave()">Proteger con clave musical</span>'}
+  </div>`;
+function profHTML(){ if(!E.profundos.length)return '<div class="vacio">El silencio también es válido.</div>'; return E.profundos.map(p=>`<div class="nota" style="border-color:rgba(155,125,155,0.18)"><div class="nota-fecha">${p.fecha}</div><button class="nota-x" onclick="delProf('${p.id}')">×</button><div class="nota-txt">${esc(p.txt)}</div></div>`).join(''); }
+function addProf(){ const t=document.getElementById('pTxt').value.trim(); if(!t)return; E.profundos.unshift({id:uid(),txt:t,fecha:fechaMini()}); G('profundos'); document.getElementById('pTxt').value=''; document.getElementById('lProf').innerHTML=profHTML(); toast('Queda aquí, solo para mí.'); }
+function delProf(id){ E.profundos=E.profundos.filter(x=>x.id!==id); G('profundos'); document.getElementById('lProf').innerHTML=profHTML(); }
+
+/* PORTAL */
+function mostrarPortal(){ let p=document.getElementById('portal'); if(!p){p=document.createElement('div');p.id='portal';p.className='portal-wrap';document.body.appendChild(p);} p.innerHTML=`<div class="portal-ic">☾</div><div style="font-family:var(--ser);font-size:1.3rem;font-weight:200;color:var(--luz);margin-bottom:8px">Núcleo</div><div style="font-style:italic;color:var(--lt);font-size:.84rem;margin-bottom:32px;max-width:260px;line-height:1.55">Un espacio que solo yo conozco.<br>Toca mi melodía para entrar.</div><button class="btn btn-oro" style="padding:12px 32px" onclick="cerrarPortalClave()">Tocar melodía</button><br><span class="link-t" style="margin-top:16px" onclick="cerrarPortal()">Volver</span>`; }
+function cerrarPortal(){ const p=document.getElementById('portal'); if(p)p.remove(); }
+function cerrarPortalClave(){ cerrarPortal(); mostrarBloqueo(); }
+
+/* Clave musical */
+const NOTAS=['Do','Re','Mi','Fa','Sol','La','Si'],FRECS={Do:261.63,Re:293.66,Mi:329.63,Fa:349.23,Sol:392,La:440,Si:493.88};
+let sec=[],mConf=false,aCtx=null;
+function tono(n){ try{ aCtx=aCtx||new(window.AudioContext||window.webkitAudioContext)(); const o=aCtx.createOscillator(),g=aCtx.createGain(); o.type='sine';o.frequency.value=FRECS[n];g.gain.setValueAtTime(0.0001,aCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.16,aCtx.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,aCtx.currentTime+0.45);o.connect(g);g.connect(aCtx.destination);o.start();o.stop(aCtx.currentTime+0.5); }catch(e){} }
+function pantallaM(tit,sub,av){ let b=document.getElementById('bloqueo'); if(!b){b=document.createElement('div');b.id='bloqueo';b.className='bloqueo';document.body.appendChild(b);} b.innerHTML=`<div style="font-size:3rem;margin-bottom:16px;opacity:.7;animation:pulso 3s ease-in-out infinite">◐</div><h2>${tit}</h2><p>${sub}</p><div class="melodia" id="mel"></div><div class="teclas">${NOTAS.map(n=>`<div class="tecla" onclick="tocarT('${n}')">${n}</div>`).join('')}</div><div class="bl-av" id="av">${av||''}</div><div style="margin-top:14px;display:flex;gap:10px">${mConf?`<button class="btn" onclick="borrarS()">Borrar</button><button class="btn btn-oro" onclick="guardarC()">Guardar</button>`:`<button class="btn" onclick="borrarS()">Borrar</button>`}</div>${!mConf?`<span class="link-t" onclick="cancelarB()">Volver</span>`:`<span class="link-t" onclick="cancelarConf()">Cancelar</span>`}`; b.classList.remove('oculto'); pintarM(); }
+function pintarM(){ const m=document.getElementById('mel'); if(!m)return; m.innerHTML=sec.map(()=>`<div class="punto on"></div>`).join('')||'<div class="punto"></div><div class="punto"></div><div class="punto"></div>'; }
+function tocarT(n){ tono(n); document.querySelectorAll('.tecla').forEach(t=>{ if(t.textContent===n){t.classList.add('toca');setTimeout(()=>t.classList.remove('toca'),150);} }); sec.push(n); pintarM(); if(!mConf&&E.clave&&sec.length>=E.clave.length)verifC(); }
+function borrarS(){ sec=[]; pintarM(); const a=document.getElementById('av'); if(a)a.textContent=''; }
+function configurarClave(){ mConf=true; sec=[]; pantallaM('Mi melodía','Toca al menos 3 notas. Será mi llave.',''); }
+function cancelarConf(){ mConf=false; sec=[]; document.getElementById('bloqueo').classList.add('oculto'); }
+function guardarC(){ if(sec.length<3){document.getElementById('av').textContent='Necesito al menos 3 notas.';return;} E.clave=[...sec]; G('clave'); mConf=false; sec=[]; sesionOK=true; document.getElementById('bloqueo').classList.add('oculto'); toast('Mi melodía quedó guardada.'); renderVista('interior'); }
+function quitarClave(){ E.clave=null; G('clave'); sesionOK=false; toast('Clave retirada.'); renderVista('interior'); }
+function mostrarBloqueo(){ mConf=false; sec=[]; pantallaM('Mi melodía','Toca mi secuencia para entrar.',''); }
+function verifC(){ const ok=sec.length===E.clave.length&&sec.every((n,i)=>n===E.clave[i]); if(ok){sesionOK=true;sec=[];document.getElementById('bloqueo').classList.add('oculto');vista='interior';render();}else{document.getElementById('av').textContent='No es esa. Respira e intenta de nuevo.';sec=[];setTimeout(pintarM,600);} }
+function cancelarB(){ sec=[]; document.getElementById('bloqueo').classList.add('oculto'); }
+
+/* AJUSTES */
+function mostrarAjustes(){ let a=document.getElementById('aj'); if(!a){a=document.createElement('div');a.id='aj';a.className='aj-panel';document.body.appendChild(a);} const m=document.documentElement.getAttribute('data-modo'); a.innerHTML=`<div class="aj-card"><div class="aj-tit">Ajustes</div><div class="aj-row"><span class="aj-lbl">Modo ${m==='light'?'día':'noche'}</span><div class="toggle ${m==='light'?'on':'off'}" onclick="toggleModo()"></div></div><div class="aj-row"><span class="aj-lbl" style="font-size:.78rem;color:var(--ld)">Automático: ${modoSis()==='light'?'día':'noche'}</span><button class="btn" style="font-size:.72rem;padding:5px 10px" onclick="resetModo()">Automático</button></div><div class="aj-row"><span class="aj-lbl">Exportar datos</span><button class="btn" style="font-size:.76rem;padding:6px 12px" onclick="exportar()">Guardar</button></div><div class="aj-row"><span class="aj-lbl">Importar datos</span><button class="btn" style="font-size:.76rem;padding:6px 12px" onclick="importar()">Restaurar</button></div></div><span class="link-t" style="margin-top:20px" onclick="cerrarAj()">Cerrar</span>`; }
+function cerrarAj(){ const a=document.getElementById('aj'); if(a)a.remove(); }
+function toggleModo(){ const m=document.documentElement.getAttribute('data-modo'); modoManual=m==='light'?'dark':'light'; DB_set('modoManual',modoManual); aplicarModo(); cerrarAj(); mostrarAjustes(); }
+function resetModo(){ modoManual=null; DB_set('modoManual',null); aplicarModo(); cerrarAj(); mostrarAjustes(); }
+function exportar(){ const b=new Blob([JSON.stringify(E,null,2)],{type:'application/json'}); const u=URL.createObjectURL(b); const a=document.createElement('a'); a.href=u; a.download='aureo-backup-'+hoyISO()+'.json'; a.click(); URL.revokeObjectURL(u); toast('Datos exportados'); }
+function importar(){ const i=document.createElement('input'); i.type='file'; i.accept='.json'; i.onchange=e=>{ const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=ev=>{ try{ const d=JSON.parse(ev.target.result); Object.keys(d).forEach(k=>{E[k]=d[k];G(k);}); toast('Datos importados'); cerrarAj(); render(); }catch(err){ toast('Error al importar'); } }; r.readAsText(f); }; i.click(); }
+
+/* Util */
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* Arranque */
+render();
+</script>
+</body>
+</html>
